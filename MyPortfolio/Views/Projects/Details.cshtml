@@ -1,0 +1,48 @@
+﻿@model MyPortfolio.Models.Entities.Project
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <a asp-controller="Projects" asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-4">
+                    <i class="bi bi-arrow-left"></i> Back to Projects
+                </a>
+                <h1 class="display-4 fw-bold text-white mb-3">@Model.Title</h1>
+                <p class="lead text-primary mb-4">@Model.ShortSummary</p>
+
+                <div class="card card-custom p-4 mb-4">
+                    <h5 class="fw-bold text-white mb-3">Technologies Employed</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var tag in Model.TechStack.Split(','))
+                        {
+                            <span class="tech-pill">@tag.Trim()</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="card card-custom p-4 mb-4">
+                    <h5 class="fw-bold text-white mb-3">System Overview &amp; Architecture</h5>
+                    <p class="text-light" style="line-height: 1.8;">@Model.FullDescription</p>
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    @if (!string.IsNullOrEmpty(Model.GitHubUrl))
+                    {
+                        <a href="@Model.GitHubUrl" target="_blank" class="btn btn-primary btn-lg rounded-pill px-4">
+                            <i class="bi bi-github me-2"></i> Source Code
+                        </a>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.LiveDemoUrl))
+                    {
+                        <a href="@Model.LiveDemoUrl" target="_blank" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                            <i class="bi bi-box-arrow-up-right me-2"></i> Live Demo
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

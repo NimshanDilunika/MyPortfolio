@@ -1,0 +1,49 @@
+@model MyPortfolio.Models.ViewModels.AdminLoginViewModel
+@{
+    ViewData["Title"] = "Admin Login";
+}
+
+<section class="py-5 my-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                <div class="card card-custom p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 border border-primary border-opacity-25 mb-3" style="width: 56px; height: 56px;">
+                            <i class="bi bi-shield-lock-fill text-primary fs-4"></i>
+                        </div>
+                        <h2 class="h4 fw-bold text-white mb-1">Admin Portal</h2>
+                        <p class="text-secondary small mb-0">Sign in to manage your portfolio live</p>
+                    </div>
+
+                    <form asp-action="Login" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Username" class="form-label text-light small fw-semibold">Username</label>
+                            <input asp-for="Username" class="form-control bg-dark text-white border-secondary" placeholder="admin" autocomplete="username" />
+                            <span asp-validation-for="Username" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Password" class="form-label text-light small fw-semibold">Password</label>
+                            <input asp-for="Password" class="form-control bg-dark text-white border-secondary" placeholder="••••••••" autocomplete="current-password" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

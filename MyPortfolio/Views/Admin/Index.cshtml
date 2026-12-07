@@ -1,0 +1,683 @@
+@model MyPortfolio.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var tab = Model.ActiveTab?.ToLowerInvariant() ?? "experiences";
+    string TabClass(string name) => tab == name ? "nav-link active fw-semibold" : "nav-link text-light";
+}
+
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-white mb-1">
+                    <i class="bi bi-sliders2 text-primary me-2"></i>Portfolio Admin Studio
+                </h1>
+                <p class="text-secondary small mb-0">
+                    Signed in as <strong class="text-light">@Model.AdminUsername</strong> &bull; Live database updates without rehosting
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-controller="Home" asp-action="Index" target="_blank" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                    <i class="bi bi-eye me-1"></i>View Live Site
+                </a>
+                <form asp-action="Logout" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                        <i class="bi bi-box-arrow-right me-1"></i>Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success border-0 rounded-3 d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>@TempData["SuccessMessage"]</span>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger border-0 rounded-3 d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>@TempData["ErrorMessage"]</span>
+            </div>
+        }
+
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-pills gap-2 mb-4 flex-wrap">
+            <li class="nav-item">
+                <a class="@TabClass("profile")" asp-action="Index" asp-route-tab="profile">
+                    <i class="bi bi-person-badge me-1"></i>Profile &amp; Photo
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="@TabClass("experiences")" asp-action="Index" asp-route-tab="experiences">
+                    <i class="bi bi-briefcase me-1"></i>Experience (@Model.Experiences.Count())
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="@TabClass("projects")" asp-action="Index" asp-route-tab="projects">
+                    <i class="bi bi-code-square me-1"></i>Projects (@Model.Projects.Count())
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="@TabClass("certificates")" asp-action="Index" asp-route-tab="certificates">
+                    <i class="bi bi-award me-1"></i>Certificates (@Model.Certificates.Count())
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="@TabClass("courses")" asp-action="Index" asp-route-tab="courses">
+                    <i class="bi bi-mortarboard me-1"></i>Courses (@Model.Courses.Count())
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="@TabClass("skills")" asp-action="Index" asp-route-tab="skills">
+                    <i class="bi bi-tools me-1"></i>Skills (@Model.Skills.Count())
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="@TabClass("messages")" asp-action="Index" asp-route-tab="messages">
+                    <i class="bi bi-envelope me-1"></i>Messages (@Model.Messages.Count())
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="@TabClass("security")" asp-action="Index" asp-route-tab="security">
+                    <i class="bi bi-shield-lock me-1"></i>Password
+                </a>
+            </li>
+        </ul>
+
+        <!-- TAB 1: EXPERIENCE -->
+        @if (tab == "experiences")
+        {
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Add New Experience</h5>
+                        <form asp-action="CreateExperience" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Role / Position Title *</label>
+                                <input name="RoleTitle" required maxlength="150" class="form-control bg-dark text-white border-secondary" placeholder="Software Engineer" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Company / Organization *</label>
+                                <input name="CompanyOrOrganization" required maxlength="150" class="form-control bg-dark text-white border-secondary" placeholder="Company Name" />
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small text-light">Type *</label>
+                                    <select name="EmploymentType" class="form-select bg-dark text-white border-secondary">
+                                        <option value="Full-Time">Full-Time</option>
+                                        <option value="Internship">Internship</option>
+                                        <option value="Part-Time">Part-Time</option>
+                                        <option value="Contract">Contract</option>
+                                        <option value="Research">Research</option>
+                                        <option value="Freelance">Freelance</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-light">Location</label>
+                                    <input name="Location" maxlength="120" class="form-control bg-dark text-white border-secondary" placeholder="Colombo / Remote" />
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small text-light">Start Date *</label>
+                                    <input name="StartDate" type="date" required value="@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="form-control bg-dark text-white border-secondary" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-light">End Date</label>
+                                    <input id="createExpEndDate" name="EndDate" type="date" class="form-control bg-dark text-white border-secondary" />
+                                </div>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input id="createExpCurrent" class="form-check-input" type="checkbox" name="IsCurrent" value="true" />
+                                <label class="form-check-label small text-light" for="createExpCurrent">Currently working here (Present)</label>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Description / Responsibilities *</label>
+                                <textarea name="Description" rows="4" required class="form-control bg-dark text-white border-secondary" placeholder="Key achievements, systems built, impact..."></textarea>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-8">
+                                    <label class="form-label small text-light">Tech Stack (comma-separated)</label>
+                                    <input name="TechStack" maxlength="400" class="form-control bg-dark text-white border-secondary" placeholder="C#, ASP.NET Core, React" />
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small text-light">Order</label>
+                                    <input name="DisplayOrder" type="number" value="@(Model.Experiences.Count() + 1)" class="form-control bg-dark text-white border-secondary" />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold">
+                                <i class="bi bi-save me-1"></i>Add Experience
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3">Saved Experiences</h5>
+                        @if (!Model.Experiences.Any())
+                        {
+                            <p class="text-secondary small">No experience entries yet.</p>
+                        }
+                        else
+                        {
+                            <div class="space-y-3">
+                                @foreach (var exp in Model.Experiences)
+                                {
+                                    var period = exp.IsCurrent
+                                        ? $"{exp.StartDate:MMM yyyy} - Present"
+                                        : exp.EndDate.HasValue ? $"{exp.StartDate:MMM yyyy} - {exp.EndDate.Value:MMM yyyy}" : $"{exp.StartDate:MMM yyyy}";
+                                    <div class="p-3 rounded-3 border border-secondary border-opacity-25 bg-dark mb-3">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <span class="badge bg-success-subtle text-success border border-success small me-2">@exp.EmploymentType</span>
+                                                <small class="text-secondary">@period &bull; Order: @exp.DisplayOrder</small>
+                                                <h6 class="fw-bold text-white mt-2 mb-0">@exp.RoleTitle</h6>
+                                                <div class="text-primary small">@exp.CompanyOrOrganization @(!string.IsNullOrWhiteSpace(exp.Location) ? $"({exp.Location})" : "")</div>
+                                                <p class="text-secondary small mt-2 mb-1">@exp.Description</p>
+                                            </div>
+                                            <div class="d-flex gap-2 flex-shrink-0">
+                                                <a asp-action="EditExperience" asp-route-id="@exp.Id" class="btn btn-sm btn-outline-info rounded-pill">
+                                                    <i class="bi bi-pencil"></i> Edit
+                                                </a>
+                                                <form asp-action="DeleteExperience" asp-route-id="@exp.Id" method="post" onsubmit="return confirm('Delete this experience?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- TAB 2: PROJECTS -->
+        @if (tab == "projects")
+        {
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Add New Project</h5>
+                        <form asp-action="CreateProject" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Project Title *</label>
+                                <input name="Title" required maxlength="150" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Short Summary *</label>
+                                <textarea name="ShortSummary" rows="2" required maxlength="350" class="form-control bg-dark text-white border-secondary"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Full Description *</label>
+                                <textarea name="FullDescription" rows="4" required class="form-control bg-dark text-white border-secondary"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Tech Stack (comma-separated) *</label>
+                                <input name="TechStack" required class="form-control bg-dark text-white border-secondary" placeholder="ASP.NET Core, React, SQL Server" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">GitHub URL</label>
+                                <input name="GitHubUrl" type="url" class="form-control bg-dark text-white border-secondary" placeholder="https://github.com/..." />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Live Demo URL</label>
+                                <input name="LiveDemoUrl" type="url" class="form-control bg-dark text-white border-secondary" placeholder="https://..." />
+                            </div>
+                            <div class="row g-2 mb-3 align-items-center">
+                                <div class="col-6">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" name="IsFeatured" value="true" checked id="projFeatured" />
+                                        <label class="form-check-label small text-light" for="projFeatured">Featured</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-light">Order</label>
+                                    <input name="DisplayOrder" type="number" value="@(Model.Projects.Count() + 1)" class="form-control bg-dark text-white border-secondary" />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold">
+                                <i class="bi bi-save me-1"></i>Add Project
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3">Saved Projects</h5>
+                        @foreach (var p in Model.Projects)
+                        {
+                            <div class="p-3 rounded-3 border border-secondary border-opacity-25 bg-dark mb-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <h6 class="fw-bold text-white mb-1">@p.Title</h6>
+                                        <p class="text-secondary small mb-1">@p.ShortSummary</p>
+                                        <small class="text-info">Order: @p.DisplayOrder &bull; @p.TechStack</small>
+                                    </div>
+                                    <div class="d-flex gap-2 flex-shrink-0">
+                                        <a asp-action="EditProject" asp-route-id="@p.Id" class="btn btn-sm btn-outline-info rounded-pill">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        <form asp-action="DeleteProject" asp-route-id="@p.Id" method="post" onsubmit="return confirm('Delete this project?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- TAB 3: CERTIFICATES -->
+        @if (tab == "certificates")
+        {
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Add New Certificate</h5>
+                        <form asp-action="CreateCertificate" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Certificate Title *</label>
+                                <input name="Title" required maxlength="200" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Issuing Organization *</label>
+                                <input name="IssuingOrganization" required maxlength="150" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small text-light">Category *</label>
+                                    <input name="Category" required value="General" class="form-control bg-dark text-white border-secondary" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-light">Issue Date *</label>
+                                    <input name="IssueDate" type="date" required value="@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="form-control bg-dark text-white border-secondary" />
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-8">
+                                    <label class="form-label small text-light">Credential URL</label>
+                                    <input name="CredentialUrl" type="url" class="form-control bg-dark text-white border-secondary" placeholder="https://..." />
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small text-light">Order</label>
+                                    <input name="DisplayOrder" type="number" value="@(Model.Certificates.Count() + 1)" class="form-control bg-dark text-white border-secondary" />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold">
+                                <i class="bi bi-save me-1"></i>Add Certificate
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3">Saved Certificates</h5>
+                        @foreach (var c in Model.Certificates)
+                        {
+                            <div class="p-3 rounded-3 border border-secondary border-opacity-25 bg-dark mb-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary small me-2">@c.Category</span>
+                                        <small class="text-secondary">@c.IssueDate.ToString("MMM yyyy") &bull; Order: @c.DisplayOrder</small>
+                                        <h6 class="fw-bold text-white mt-2 mb-0">@c.Title</h6>
+                                        <small class="text-secondary">@c.IssuingOrganization</small>
+                                    </div>
+                                    <div class="d-flex gap-2 flex-shrink-0">
+                                        <a asp-action="EditCertificate" asp-route-id="@c.Id" class="btn btn-sm btn-outline-info rounded-pill">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        <form asp-action="DeleteCertificate" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Delete this certificate?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- TAB 4: COURSES -->
+        @if (tab == "courses")
+        {
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Add New Course</h5>
+                        <form asp-action="CreateCourse" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Course Title *</label>
+                                <input name="Title" required maxlength="150" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Platform / Institution *</label>
+                                <input name="PlatformOrInstitution" required maxlength="120" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small text-light">Focus Area *</label>
+                                    <input name="FocusArea" required maxlength="100" class="form-control bg-dark text-white border-secondary" placeholder="Machine Learning" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-light">Completion Date *</label>
+                                    <input name="CompletionDate" type="date" required value="@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="form-control bg-dark text-white border-secondary" />
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-8">
+                                    <label class="form-label small text-light">Certificate URL</label>
+                                    <input name="CertificateUrl" type="url" class="form-control bg-dark text-white border-secondary" placeholder="https://..." />
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small text-light">Order</label>
+                                    <input name="DisplayOrder" type="number" value="@(Model.Courses.Count() + 1)" class="form-control bg-dark text-white border-secondary" />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold">
+                                <i class="bi bi-save me-1"></i>Add Course
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3">Saved Courses</h5>
+                        @foreach (var c in Model.Courses)
+                        {
+                            <div class="p-3 rounded-3 border border-secondary border-opacity-25 bg-dark mb-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <span class="badge bg-info-subtle text-info border border-info small me-2">@c.FocusArea</span>
+                                        <small class="text-secondary">@c.CompletionDate.ToString("MMM yyyy") &bull; Order: @c.DisplayOrder</small>
+                                        <h6 class="fw-bold text-white mt-2 mb-0">@c.Title</h6>
+                                        <small class="text-secondary">@c.PlatformOrInstitution</small>
+                                    </div>
+                                    <div class="d-flex gap-2 flex-shrink-0">
+                                        <a asp-action="EditCourse" asp-route-id="@c.Id" class="btn btn-sm btn-outline-info rounded-pill">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        <form asp-action="DeleteCourse" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Delete this course?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- TAB 5: SKILLS -->
+        @if (tab == "skills")
+        {
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Add New Skill</h5>
+                        <form asp-action="CreateSkill" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Category *</label>
+                                <input name="Category" required maxlength="100" list="skillCategories" class="form-control bg-dark text-white border-secondary" placeholder="Software Engineering" />
+                                <datalist id="skillCategories">
+                                    @foreach (var cat in Model.Skills.Select(s => s.Category).Distinct())
+                                    {
+                                        <option value="@cat"></option>
+                                    }
+                                </datalist>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Skill Name *</label>
+                                <input name="Name" required maxlength="100" class="form-control bg-dark text-white border-secondary" placeholder="Kubernetes" />
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold">
+                                <i class="bi bi-save me-1"></i>Add Skill
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3">Saved Skills</h5>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0 small">
+                                <thead>
+                                    <tr class="text-secondary">
+                                        <th>Category</th>
+                                        <th>Skill</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var s in Model.Skills)
+                                    {
+                                        <tr>
+                                            <td class="text-info">@s.Category</td>
+                                            <td class="fw-semibold text-white">@s.Name</td>
+                                            <td class="text-end">
+                                                <a asp-action="EditSkill" asp-route-id="@s.Id" class="btn btn-sm btn-outline-info rounded-pill me-1">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form asp-action="DeleteSkill" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this skill?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- TAB 6: PROFILE & CV -->
+        @if (tab == "profile")
+        {
+            <div class="card card-custom p-4 p-md-5">
+                <h5 class="fw-bold text-white mb-4"><i class="bi bi-person-badge text-primary me-2"></i>Hero Profile, Photo, Contact Links &amp; Resume</h5>
+                <form asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Profile.Id" />
+                    <input type="hidden" asp-for="Profile.CvFilePath" />
+                    <input type="hidden" asp-for="Profile.ProfileImagePath" />
+
+                    <div class="row g-3 align-items-center mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                        <div class="col-auto">
+                            @if (!string.IsNullOrWhiteSpace(Model.Profile.ProfileImagePath))
+                            {
+                                <img src="@Model.Profile.ProfileImagePath"
+                                     alt="Profile Photo"
+                                     class="rounded-circle object-fit-cover border border-2 border-primary"
+                                     style="width: 96px; height: 96px;" />
+                            }
+                            else
+                            {
+                                <div class="rounded-circle bg-dark border border-secondary d-flex align-items-center justify-content-center text-secondary"
+                                     style="width: 96px; height: 96px;">
+                                    <i class="bi bi-person fs-1"></i>
+                                </div>
+                            }
+                        </div>
+                        <div class="col">
+                            <label asp-for="Profile.ProfileImage" class="form-label small text-light fw-semibold">Upload Profile Photo (JPG, PNG, WEBP)</label>
+                            <input asp-for="Profile.ProfileImage" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" class="form-control bg-dark text-white border-secondary" />
+                            @if (!string.IsNullOrWhiteSpace(Model.Profile.ProfileImagePath))
+                            {
+                                <div class="form-check mt-2">
+                                    <input asp-for="Profile.RemoveProfileImage" class="form-check-input" />
+                                    <label asp-for="Profile.RemoveProfileImage" class="form-check-label small text-danger">Remove current profile photo</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Profile.FullName" class="form-label small text-light">Full Name *</label>
+                            <input asp-for="Profile.FullName" required class="form-control bg-dark text-white border-secondary" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Profile.BadgeText" class="form-label small text-light">Top Status Badge *</label>
+                            <input asp-for="Profile.BadgeText" required class="form-control bg-dark text-white border-secondary" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Profile.Headline" class="form-label small text-light">Headline *</label>
+                            <input asp-for="Profile.Headline" required class="form-control bg-dark text-white border-secondary" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Profile.Bio" class="form-label small text-light">Bio / Summary *</label>
+                            <textarea asp-for="Profile.Bio" rows="4" required class="form-control bg-dark text-white border-secondary"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Profile.Email" class="form-label small text-light">Email *</label>
+                            <input asp-for="Profile.Email" type="email" required class="form-control bg-dark text-white border-secondary" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Profile.Phone" class="form-label small text-light">WhatsApp / Phone</label>
+                            <input asp-for="Profile.Phone" class="form-control bg-dark text-white border-secondary" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Profile.Location" class="form-label small text-light">Location</label>
+                            <input asp-for="Profile.Location" class="form-control bg-dark text-white border-secondary" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Profile.GitHubUrl" class="form-label small text-light">GitHub URL</label>
+                            <input asp-for="Profile.GitHubUrl" type="url" class="form-control bg-dark text-white border-secondary" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Profile.LinkedInUrl" class="form-label small text-light">LinkedIn URL</label>
+                            <input asp-for="Profile.LinkedInUrl" type="url" class="form-control bg-dark text-white border-secondary" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Profile.CvFile" class="form-label small text-light">Upload New CV (PDF only, optional)</label>
+                            <input asp-for="Profile.CvFile" type="file" accept=".pdf,application/pdf" class="form-control bg-dark text-white border-secondary" />
+                            <small class="text-secondary">
+                                Current CV: <a href="@Model.Profile.CvFilePath" target="_blank" class="text-info">@Model.Profile.CvFilePath</a>
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-save me-2"></i>Save Profile &amp; CV
+                        </button>
+                    </div>
+                </form>
+            </div>
+        }
+
+        <!-- TAB 7: MESSAGES -->
+        @if (tab == "messages")
+        {
+            <div class="card card-custom p-4">
+                <h5 class="fw-bold text-white mb-3"><i class="bi bi-envelope text-primary me-2"></i>Contact Form Messages</h5>
+                @if (!Model.Messages.Any())
+                {
+                    <p class="text-secondary small mb-0">No messages received yet.</p>
+                }
+                else
+                {
+                    @foreach (var m in Model.Messages)
+                    {
+                        <div class="p-3 rounded-3 border border-secondary border-opacity-25 bg-dark mb-3">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <h6 class="fw-bold text-white mb-1">@m.Subject</h6>
+                                    <small class="text-info">@m.Name (@m.Email) &bull; @m.SubmittedAt.ToString("yyyy-MM-dd HH:mm") UTC</small>
+                                    <p class="text-light small mt-2 mb-0">@m.Message</p>
+                                </div>
+                                <form asp-action="DeleteMessage" asp-route-id="@m.Id" method="post" onsubmit="return confirm('Delete this message?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        }
+
+        <!-- TAB 8: SECURITY / CHANGE PASSWORD -->
+        @if (tab == "security")
+        {
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card card-custom p-4">
+                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-key text-primary me-2"></i>Change Admin Password</h5>
+                        <form asp-action="ChangePassword" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label small text-light">Current Password *</label>
+                                <input name="CurrentPassword" type="password" required class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-light">New Password (min 6 chars) *</label>
+                                <input name="NewPassword" type="password" required minlength="6" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label small text-light">Confirm New Password *</label>
+                                <input name="ConfirmPassword" type="password" required minlength="6" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold">
+                                <i class="bi bi-shield-check me-1"></i>Update Password
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const currentChk = document.getElementById('createExpCurrent');
+        const endInput = document.getElementById('createExpEndDate');
+        if (currentChk && endInput) {
+            const sync = () => {
+                endInput.disabled = currentChk.checked;
+                if (currentChk.checked) endInput.value = '';
+            };
+            currentChk.addEventListener('change', sync);
+            sync();
+        }
+    </script>
+}

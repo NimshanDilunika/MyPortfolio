@@ -1,0 +1,61 @@
+@model MyPortfolio.Models.Entities.Certificate
+@{
+    ViewData["Title"] = "Edit Certificate";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <a asp-action="Index" asp-route-tab="certificates" class="btn btn-outline-secondary btn-sm rounded-pill mb-3">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+                <div class="card card-custom p-4 p-md-5">
+                    <h2 class="h4 fw-bold text-white mb-4">Edit Certificate</h2>
+                    <form asp-action="EditCertificate" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label small text-light">Certificate Title *</label>
+                            <input asp-for="Title" class="form-control bg-dark text-white border-secondary" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="IssuingOrganization" class="form-label small text-light">Issuing Organization *</label>
+                            <input asp-for="IssuingOrganization" class="form-control bg-dark text-white border-secondary" />
+                            <span asp-validation-for="IssuingOrganization" class="text-danger small"></span>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Category" class="form-label small text-light">Category *</label>
+                                <input asp-for="Category" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="IssueDate" class="form-label small text-light">Issue Date *</label>
+                                <input asp-for="IssueDate" type="date" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                                <label asp-for="CredentialUrl" class="form-label small text-light">Credential URL</label>
+                                <input asp-for="CredentialUrl" type="url" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="DisplayOrder" class="form-label small text-light">Display Order</label>
+                                <input asp-for="DisplayOrder" type="number" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-save me-2"></i>Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

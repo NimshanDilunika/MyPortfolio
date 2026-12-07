@@ -1,0 +1,331 @@
+﻿@model MyPortfolio.Models.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+    var profile = Model.Profile;
+    var initials = string.Concat((profile.FullName ?? "Portfolio")
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(w => char.ToUpperInvariant(w[0])));
+    if (string.IsNullOrWhiteSpace(initials)) initials = "P";
+}
+<!-- Hero Section -->
+<section class="py-5 my-lg-4">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <!-- Left: Introduction & Actions -->
+            <div class="col-lg-7 text-center text-lg-start">
+                <!-- Status Badge -->
+                <span class="hero-badge px-3 py-2 rounded-pill fw-semibold small d-inline-flex align-items-center gap-2 mb-3">
+                    <span class="badge-dot bg-success rounded-circle" style="width: 8px; height: 8px;"></span>
+                    @profile.BadgeText
+                </span>
+
+                <!-- Main Heading -->
+                <h1 class="display-4 fw-bold text-white mb-3">
+                    Hi, I'm <span class="text-primary">@profile.FullName</span>
+                </h1>
+                <h2 class="h4 text-light fw-semibold mb-3">
+                    @profile.Headline
+                </h2>
+
+                <!-- Subtitle / Bio -->
+                <p class="lead text-secondary mb-4 mx-auto mx-lg-0" style="max-width: 680px;">
+                    @profile.Bio
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 mb-4">
+                    <a asp-controller="Projects" asp-action="Index" class="btn btn-primary btn-lg px-4 rounded-pill">
+                        <i class="bi bi-briefcase me-2"></i>View Projects
+                    </a>
+                    <a asp-controller="Contact" asp-action="Index" class="btn btn-outline-light btn-lg px-4 rounded-pill">
+                        <i class="bi bi-envelope me-2"></i>Get in Touch
+                    </a>
+                    <a asp-controller="Home" asp-action="Resume" asp-route-download="true" download="Nimshan_Resume.pdf" class="btn btn-outline-secondary btn-lg px-4 rounded-pill text-light">
+                        <i class="bi bi-file-earmark-arrow-down me-2"></i>Download CV
+                    </a>
+                </div>
+
+                <!-- Quick Social & Direct Contact Links -->
+                <div class="d-flex flex-wrap justify-content-center justify-content-lg-start align-items-center gap-3 text-secondary small">
+                    <a href="mailto:@profile.Email" class="text-secondary text-decoration-none hover-white">
+                        <i class="bi bi-envelope-at text-danger fs-5 me-1"></i> @profile.Email
+                    </a>
+                    @if (!string.IsNullOrWhiteSpace(profile.Phone))
+                    {
+                        var digits = new string(profile.Phone.Where(char.IsDigit).ToArray());
+                        <span class="text-muted d-none d-sm-inline">&bull;</span>
+                        <a href="https://wa.me/@digits" target="_blank" class="text-secondary text-decoration-none hover-white">
+                            <i class="bi bi-whatsapp text-success fs-5 me-1"></i> @profile.Phone
+                        </a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(profile.GitHubUrl))
+                    {
+                        <span class="text-muted d-none d-sm-inline">&bull;</span>
+                        <a href="@profile.GitHubUrl" target="_blank" class="text-secondary text-decoration-none hover-white">
+                            <i class="bi bi-github fs-5 me-1"></i> GitHub
+                        </a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(profile.LinkedInUrl))
+                    {
+                        <span class="text-muted d-none d-sm-inline">&bull;</span>
+                        <a href="@profile.LinkedInUrl" target="_blank" class="text-secondary text-decoration-none hover-white">
+                            <i class="bi bi-linkedin text-info fs-5 me-1"></i> LinkedIn
+                        </a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(profile.Location))
+                    {
+                        <span class="text-muted d-none d-sm-inline">&bull;</span>
+                        <span class="text-secondary">
+                            <i class="bi bi-geo-alt text-warning fs-5 me-1"></i> @profile.Location
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <!-- Right: Profile Portrait & Snapshot Card -->
+            <div class="col-lg-5 order-first order-lg-last text-center">
+                <div class="card card-custom p-4 d-inline-block w-100" style="max-width: 360px;">
+                    @if (!string.IsNullOrWhiteSpace(profile.ProfileImagePath))
+                    {
+                        <div class="hero-portrait-ring mb-3">
+                            <img src="@profile.ProfileImagePath"
+                                 alt="@profile.FullName"
+                                 class="object-fit-cover rounded-4"
+                                 style="width: 240px; height: 240px;" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="hero-portrait-ring mb-3">
+                            <div class="rounded-4 bg-dark d-flex align-items-center justify-content-center fw-bold text-primary"
+                                 style="width: 220px; height: 220px; font-size: 4rem; letter-spacing: 2px;">
+                                @initials
+                            </div>
+                        </div>
+                    }
+                    <h5 class="fw-bold text-white mb-1">@profile.FullName</h5>
+                    @if (!string.IsNullOrWhiteSpace(profile.Location))
+                    {
+                        <p class="text-secondary small mb-3">
+                            <i class="bi bi-geo-alt text-warning me-1"></i>@profile.Location
+                        </p>
+                    }
+                    <div class="row g-2 pt-3 border-top border-secondary border-opacity-25 text-center">
+                        <div class="col-4">
+                            <div class="fw-bold text-white fs-5">@Model.Projects.Count()</div>
+                            <div class="text-secondary" style="font-size: 0.72rem;">Projects</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-white fs-5">@Model.Certificates.Count()</div>
+                            <div class="text-secondary" style="font-size: 0.72rem;">Certificates</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold text-white fs-5">@Model.Courses.Count()</div>
+                            <div class="text-secondary" style="font-size: 0.72rem;">Courses</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Experience Section -->
+<section id="experience" class="py-5" style="background: rgba(255, 255, 255, 0.02);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-white">Work &amp; Industry Experience</h2>
+            <p class="text-secondary">Professional roles, internships, and engineering contributions</p>
+        </div>
+        @if (!Model.Experiences.Any())
+        {
+            <div class="text-center text-secondary py-3">No experience entries added yet.</div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var exp in Model.Experiences)
+                {
+                    var period = exp.IsCurrent
+                        ? $"{exp.StartDate:MMM yyyy} - Present"
+                        : exp.EndDate.HasValue
+                            ? $"{exp.StartDate:MMM yyyy} - {exp.EndDate.Value:MMM yyyy}"
+                            : $"{exp.StartDate:MMM yyyy}";
+                    <div class="col-lg-6">
+                        <div class="card card-custom h-100 p-4 d-flex flex-column">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <span class="badge bg-success-subtle text-success border border-success px-2 py-1 small">
+                                    @exp.EmploymentType
+                                </span>
+                                <small class="text-secondary">
+                                    <i class="bi bi-calendar3 me-1"></i>@period
+                                </small>
+                            </div>
+                            <h4 class="fw-bold text-white mb-1">@exp.RoleTitle</h4>
+                            <p class="text-primary fw-semibold small mb-3">
+                                <i class="bi bi-building me-1"></i>@exp.CompanyOrOrganization
+                                @if (!string.IsNullOrWhiteSpace(exp.Location))
+                                {
+                                    <span class="text-secondary fw-normal ms-2">
+                                        &bull; <i class="bi bi-geo-alt me-1"></i>@exp.Location
+                                    </span>
+                                }
+                            </p>
+                            <p class="text-secondary small mb-3">@exp.Description</p>
+                            @if (!string.IsNullOrWhiteSpace(exp.TechStack))
+                            {
+                                <div class="d-flex flex-wrap gap-2 mt-auto pt-2">
+                                    @foreach (var tag in exp.TechStack.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                                    {
+                                        <span class="tech-pill">@tag.Trim()</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Skills Section -->
+<section id="skills" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-white">Technical Arsenal</h2>
+            <p class="text-secondary">Core proficiencies across systems, frameworks, and tools</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var group in Model.SkillsGrouped)
+            {
+                <div class="col-md-4">
+                    <div class="card card-custom h-100 p-4">
+                        <h5 class="fw-bold text-primary mb-3">
+                            <i class="bi bi-gear-fill me-2"></i>@group.Key
+                        </h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var skill in group)
+                            {
+                                <span class="badge bg-dark text-light border border-secondary border-opacity-50 px-3 py-2 rounded-pill fs-6 fw-normal">
+                                    @skill.Name
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Projects Overview -->
+<section id="projects" class="py-5" style="background: rgba(255, 255, 255, 0.02);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-white">Featured Work</h2>
+            <p class="text-secondary">Key software systems and deep learning research projects</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var project in Model.Projects)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="card card-custom h-100 p-4 d-flex flex-column">
+                        <div class="mb-3">
+                            <h4 class="fw-bold text-white">@project.Title</h4>
+                            <p class="text-secondary mt-2 small">@project.ShortSummary</p>
+                        </div>
+                        <div class="mt-auto">
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                @foreach (var tag in project.TechStack.Split(','))
+                                {
+                                    <span class="tech-pill">@tag.Trim()</span>
+                                }
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    Details
+                                </a>
+                                @if (!string.IsNullOrEmpty(project.GitHubUrl))
+                                {
+                                    <a href="@project.GitHubUrl" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3">
+                                        <i class="bi bi-github me-1"></i> Repo
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Certifications Section -->
+<section id="certifications" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-white">Certificates &amp; Milestones</h2>
+            <p class="text-secondary">Honors, workshops, and competitive programming highlights</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var cert in Model.Certificates)
+            {
+                <div class="col-md-4">
+                    <div class="card card-custom h-100 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-primary-subtle text-primary border border-primary small">@cert.Category</span>
+                            <small class="text-secondary">@cert.IssueDate.ToString("MMM yyyy")</small>
+                        </div>
+                        <h5 class="fw-bold text-white mb-2">@cert.Title</h5>
+                        <p class="text-secondary small mb-3">
+                            <i class="bi bi-award me-1"></i>@cert.IssuingOrganization
+                        </p>
+                        @if (!string.IsNullOrEmpty(cert.CredentialUrl))
+                        {
+                            <a href="@cert.CredentialUrl" target="_blank" class="btn btn-sm btn-outline-info rounded-pill mt-auto w-100">
+                                Verify Credential <i class="bi bi-box-arrow-up-right ms-1"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Courses & Specialized Training Section -->
+<section id="courses" class="py-5" style="background: rgba(255, 255, 255, 0.02);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-white">Courses &amp; Professional Training</h2>
+            <p class="text-secondary">Structured coursework, technical specializations, and completed training tracks</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var course in Model.Courses)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-custom h-100 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-info-subtle text-info border border-info px-2 py-1 small">
+                                @course.FocusArea
+                            </span>
+                            <small class="text-secondary">@course.CompletionDate.ToString("MMM yyyy")</small>
+                        </div>
+                        <h5 class="fw-bold text-white mb-2">@course.Title</h5>
+                        <p class="text-secondary small mb-3">
+                            <i class="bi bi-mortarboard me-1"></i>@course.PlatformOrInstitution
+                        </p>
+                        @if (!string.IsNullOrEmpty(course.CertificateUrl))
+                        {
+                            <a href="@course.CertificateUrl" target="_blank" class="btn btn-sm btn-outline-light rounded-pill mt-auto w-100">
+                                View Course Certificate <i class="bi bi-arrow-up-right ms-1"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,46 @@
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build & Publish Outputs
+MyPortfolio/bin/
+MyPortfolio/obj/
+bin/
+obj/
+publish/
+*.zip
+
+# Root-level published output files (FolderProfile publishes to solution root)
+/*.dll
+/*.exe
+/*.pdb
+/*.json
+/*.config
+/cs/
+/de/
+/es/
+/fr/
+/it/
+/ja/
+/ko/
+/pl/
+/pt-BR/
+/ru/
+/tr/
+/zh-Hans/
+/zh-Hant/
+/runtimes/
+/wwwroot/
+
+# Secrets & Environment Configs (NEVER commit real credentials)
+MyPortfolio/appsettings.json
+MyPortfolio/appsettings.Development.json
+appsettings.json
+appsettings.Development.json
+
+# Runtime uploaded user files
+MyPortfolio/wwwroot/images/profile_*
+MyPortfolio/wwwroot/files/CV_*

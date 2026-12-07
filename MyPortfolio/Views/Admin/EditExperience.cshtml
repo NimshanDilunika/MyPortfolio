@@ -1,0 +1,99 @@
+@model MyPortfolio.Models.Entities.Experience
+@{
+    ViewData["Title"] = "Edit Experience";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <a asp-action="Index" asp-route-tab="experiences" class="btn btn-outline-secondary btn-sm rounded-pill mb-3">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+                <div class="card card-custom p-4 p-md-5">
+                    <h2 class="h4 fw-bold text-white mb-4">Edit Experience</h2>
+                    <form asp-action="EditExperience" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-3">
+                            <label asp-for="RoleTitle" class="form-label small text-light">Role / Position Title *</label>
+                            <input asp-for="RoleTitle" class="form-control bg-dark text-white border-secondary" />
+                            <span asp-validation-for="RoleTitle" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="CompanyOrOrganization" class="form-label small text-light">Company / Organization *</label>
+                            <input asp-for="CompanyOrOrganization" class="form-control bg-dark text-white border-secondary" />
+                            <span asp-validation-for="CompanyOrOrganization" class="text-danger small"></span>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="EmploymentType" class="form-label small text-light">Employment Type *</label>
+                                <select asp-for="EmploymentType" class="form-select bg-dark text-white border-secondary">
+                                    <option value="Full-Time">Full-Time</option>
+                                    <option value="Internship">Internship</option>
+                                    <option value="Part-Time">Part-Time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Research">Research</option>
+                                    <option value="Freelance">Freelance</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Location" class="form-label small text-light">Location</label>
+                                <input asp-for="Location" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="StartDate" class="form-label small text-light">Start Date *</label>
+                                <input asp-for="StartDate" type="date" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="EndDate" class="form-label small text-light">End Date</label>
+                                <input id="editExpEndDate" asp-for="EndDate" type="date" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input id="editExpCurrent" asp-for="IsCurrent" class="form-check-input" />
+                            <label asp-for="IsCurrent" class="form-check-label small text-light">Currently working here (Present)</label>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label small text-light">Description *</label>
+                            <textarea asp-for="Description" rows="5" class="form-control bg-dark text-white border-secondary"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                                <label asp-for="TechStack" class="form-label small text-light">Tech Stack (comma-separated)</label>
+                                <input asp-for="TechStack" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="DisplayOrder" class="form-label small text-light">Display Order</label>
+                                <input asp-for="DisplayOrder" type="number" class="form-control bg-dark text-white border-secondary" />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-save me-2"></i>Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const currentChk = document.getElementById('editExpCurrent');
+        const endInput = document.getElementById('editExpEndDate');
+        if (currentChk && endInput) {
+            const sync = () => {
+                endInput.disabled = currentChk.checked;
+                if (currentChk.checked) endInput.value = '';
+            };
+            currentChk.addEventListener('change', sync);
+            sync();
+        }
+    </script>
+}

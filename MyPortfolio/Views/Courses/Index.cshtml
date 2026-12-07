@@ -1,0 +1,37 @@
+﻿@model IEnumerable<MyPortfolio.Models.Entities.Course>
+@{
+    ViewData["Title"] = "Courses & Training";
+}
+
+<div class="container py-5 my-4">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-white mb-2">Courses &amp; Training</h1>
+        <p class="text-secondary">Structured coursework, technical specializations, and completed training tracks</p>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var course in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-custom h-100 p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-info-subtle text-info border border-info px-2 py-1 small">
+                            @course.FocusArea
+                        </span>
+                        <small class="text-secondary">@course.CompletionDate.ToString("MMM yyyy")</small>
+                    </div>
+                    <h5 class="fw-bold text-white mb-2">@course.Title</h5>
+                    <p class="text-secondary small mb-3">
+                        <i class="bi bi-mortarboard me-1"></i>@course.PlatformOrInstitution
+                    </p>
+                    @if (!string.IsNullOrEmpty(course.CertificateUrl))
+                    {
+                        <a href="@course.CertificateUrl" target="_blank" class="btn btn-sm btn-outline-light rounded-pill mt-auto w-100">
+                            View Course Certificate <i class="bi bi-arrow-up-right ms-1"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,41 @@
+﻿@model IEnumerable<MyPortfolio.Models.Entities.Project>
+@{
+    ViewData["Title"] = "All Projects";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="fw-bold text-white">All Projects</h1>
+            <p class="text-secondary">Comprehensive catalog of technical implementations and software repositories</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var project in Model)
+            {
+                <div class="col-lg-6">
+                    <div class="card card-custom h-100 p-4 d-flex flex-column">
+                        <h3 class="fw-bold text-white mb-2">@project.Title</h3>
+                        <p class="text-secondary">@project.ShortSummary</p>
+                        <div class="d-flex flex-wrap gap-2 my-3">
+                            @foreach (var tag in project.TechStack.Split(','))
+                            {
+                                <span class="tech-pill">@tag.Trim()</span>
+                            }
+                        </div>
+                        <div class="mt-auto d-flex gap-2">
+                            <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.Id" class="btn btn-primary rounded-pill px-4">
+                                View Case Study
+                            </a>
+                            @if (!string.IsNullOrEmpty(project.GitHubUrl))
+                            {
+                                <a href="@project.GitHubUrl" target="_blank" class="btn btn-outline-light rounded-pill px-4">
+                                    <i class="bi bi-github me-1"></i> GitHub
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
